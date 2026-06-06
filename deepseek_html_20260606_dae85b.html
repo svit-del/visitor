@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SV Visitor System | Smart InOut Management</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- SheetJS (XLSX) for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 24px;
+            position: relative;
+        }
+
+        /* Glassmorphic container */
+        .app-container {
+            max-width: 1500px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 48px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.5);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.3s ease;
+        }
+
+        /* Header premium dark */
+        .auth-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e2a3a 100%);
+            padding: 24px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 3px solid #38bdf8;
+        }
+
+        .logo h2 {
+            font-weight: 700;
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #FFFFFF, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo h2 i {
+            background: linear-gradient(145deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-right: 8px;
+        }
+        .logo p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Modern login panel */
+        .login-form {
+            display: flex;
+            gap: 12px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            padding: 8px 16px;
+            border-radius: 80px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .login-form input {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            outline: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .login-form input:focus {
+            box-shadow: 0 0 0 2px #38bdf8;
+        }
+        .login-form button {
+            background: #38bdf8;
+            border: none;
+            padding: 0 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .login-form button:hover {
+            background: #7dd3fc;
+            transform: scale(1.02);
+        }
+
+        .user-badge {
+            background: rgba(56, 189, 248, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 8px 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid rgba(56,189,248,0.4);
+        }
+
+        /* Dashboard panels */
+        .dashboard {
+            padding: 32px 36px;
+            display: none;
+            background: #f1f5f9;
+        }
+        .dashboard.active {
+            display: block;
+        }
+
+        /* Cards */
+        .admin-section, .normal-section {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+            transition: transform 0.1s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        h3 {
+            border-left: 6px solid #38bdf8;
+            padding-left: 18px;
+            margin-bottom: 24px;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Visitor form grid */
+        .visitor-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            background: #f8fafc;
+            padding: 28px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+        }
+
+        .visitor-form input, .visitor-form select {
+            padding: 14px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 28px;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .visitor-form input:focus {
+            border-color: #38bdf8;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.2);
+        }
+
+        .camera-section {
+            background: #eef2ff;
+            border-radius: 32px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #cbd5e1;
+        }
+        video, canvas {
+            width: 100%;
+            max-width: 280px;
+            border-radius: 24px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .cam-buttons {
+            margin-top: 12px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        button {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button.success {
+            background: #10b981;
+        }
+        button.success:hover { background: #059669; }
+        button.danger {
+            background: #ef4444;
+        }
+        button.danger:hover { background: #dc2626; }
+        button.warning {
+            background: #f59e0b;
+        }
+        button.warning:hover { background: #d97706; }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tables */
+        .visitor-table {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+        th {
+            background: #eef2ff;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        tr:hover td {
+            background-color: #fef9e3;
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge.in { background: #d1fae5; color: #065f46; }
+        .badge.out { background: #ffe4e2; color: #991b1b; }
+
+        .excel-btn {
+            background: #0f6e3f;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .excel-btn:hover { background: #0b5a34; transform: translateY(-1px); }
+
+        .passwd-change {
+            background: linear-gradient(115deg, #f1f5f9, #ffffff);
+            padding: 22px;
+            border-radius: 28px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard { padding: 20px; }
+            .visitor-form { grid-template-columns: 1fr; }
+        }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <div class="auth-header">
+        <div class="logo">
+            <h2><i class="fas fa-passport"></i> SV Visitor System</h2>
+            <p>Smart InOut · Secure Checkpoint</p>
+        </div>
+        <div id="authPanel"></div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="dashboard">
+        <div class="admin-section">
+            <h3><i class="fas fa-shield-alt"></i> Admin Hub · Full Control</h3>
+            <div class="passwd-change">
+                <div class="flex-between">
+                    <div><i class="fas fa-key"></i> <strong>Manage Normal Users Credentials</strong></div>
+                    <div style="display: flex; gap: 18px; flex-wrap: wrap;">
+                        <div>
+                            <label>👤 User 'sv': </label>
+                            <input type="text" id="newSvPass" placeholder="New password" style="padding:8px 14px; border-radius:40px; border:1px solid #ccc;">
+                            <button id="changeSvPassBtn" class="warning">Update sv</button>
+                        </div>
+                        <div>
+                            <label>👥 User 'user': </label>
+                            <input type="text" id="newUserPass" placeholder="New password" style="padding:8px 14px; border-radius:40px; border:1px solid #ccc;">
+                            <button id="changeUserPassBtn" class="warning">Update user</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 32px;">
+                <div class="flex-between">
+                    <h4 style="font-size:1.3rem;"><i class="fas fa-database"></i> Complete Visitor Registry</h4>
+                    <button id="exportExcelAdminBtn" class="excel-btn"><i class="fas fa-file-excel"></i> 📎 Export Excel (Admin Only)</button>
+                </div>
+                <div class="visitor-table" id="adminVisitorTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Normal User Dashboard (sv & user) -->
+    <div id="normalDashboard" class="dashboard">
+        <div class="normal-section">
+            <h3><i class="fas fa-camera-retro"></i> Visitor Check-In Desk</h3>
+            <div class="visitor-form" id="visitorFormArea">
+                <input type="text" id="visitorName" placeholder="Full Name *" required>
+                <input type="text" id="mobile" placeholder="Mobile Number *">
+                <input type="text" id="address" placeholder="Address">
+                <input type="text" id="company" placeholder="Company Name">
+                <input type="text" id="purpose" placeholder="Purpose of Visit">
+                <input type="text" id="whomToMeet" placeholder="Whom to Meet *">
+                
+                <div class="camera-section">
+                    <video id="video" autoplay playsinline style="width:100%; max-width:260px;"></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <div class="cam-buttons">
+                        <button id="captureBtn" class="success"><i class="fas fa-camera"></i> Snap Photo</button>
+                        <button id="restartCamBtn"><i class="fas fa-sync-alt"></i> Restart Cam</button>
+                    </div>
+                    <div id="capturedImagePreview"></div>
+                    <input type="hidden" id="photoData" value="">
+                </div>
+                <div class="action-buttons">
+                    <button id="checkInBtn" class="success"><i class="fas fa-sign-in-alt"></i> ✅ CHECK-IN</button>
+                    <button id="checkOutBtn" class="danger"><i class="fas fa-sign-out-alt"></i> 🚪 CHECK-OUT</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="normal-section">
+            <div class="flex-between">
+                <h3><i class="fas fa-history"></i> Visitor Movements Log</h3>
+                <!-- hidden export button for normal users, only admin sees export -->
+            </div>
+            <div class="visitor-table" id="normalVisitorTable"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA MODELS ----------
+    let visitors = [];          // visitor records
+    let currentUser = null;    
+
+    // user database (admin, sv, user)
+    let usersDB = {
+        admin: { password: "admin1", role: "admin" },
+        sv: { password: "sv", role: "normal" },
+        user: { password: "user", role: "normal" }
+    };
+
+    // persistence helpers
+    function saveData() {
+        localStorage.setItem("visitors_system_sv", JSON.stringify(visitors));
+        localStorage.setItem("users_system_sv", JSON.stringify(usersDB));
+    }
+
+    function loadData() {
+        const storedVisitors = localStorage.getItem("visitors_system_sv");
+        if(storedVisitors) visitors = JSON.parse(storedVisitors);
+        const storedUsers = localStorage.getItem("users_system_sv");
+        if(storedUsers) {
+            const parsed = JSON.parse(storedUsers);
+            if(parsed.admin && parsed.sv && parsed.user) usersDB = parsed;
+        }
+    }
+    
+    // UI render functions
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    function renderAdminTable() {
+        const container = document.getElementById("adminVisitorTable");
+        if(!container) return;
+        if(visitors.length === 0) {
+            container.innerHTML = "<div style='padding:30px; text-align:center; background:#fff; border-radius:28px;'>📭 No visitor records found.</div>";
+            return;
+        }
+        let html = `<div style="overflow-x:auto;"><table style="min-width:900px;"><thead><tr>
+            <th>ID</th><th>Name</th><th>Mobile</th><th>Company</th><th>Whom to Meet</th>
+            <th>Check-In</th><th>Check-Out</th><th>Status</th><th>Photo</th>
+        </tr></thead><tbody>`;
+        visitors.forEach(v => {
+            html += `<tr>
+                <td>${v.id}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.mobile)}</td>
+                <td>${escapeHtml(v.company)}</td><td>${escapeHtml(v.whomToMeet)}</td>
+                <td>${v.checkInTime ? new Date(v.checkInTime).toLocaleString() : '-'}</td>
+                <td>${v.checkOutTime ? new Date(v.checkOutTime).toLocaleString() : '-'}</td>
+                <td><span class="badge ${v.status === 'in' ? 'in' : 'out'}">${v.status === 'in' ? 'Inside' : 'Left'}</span></td>
+                <td>${v.photoData ? `<img src="${v.photoData}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.1);">` : '📸 No'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table></div>`;
+        container.innerHTML = html;
+    }
+
+    function renderNormalTable() {
+        const container = document.getElementById("normalVisitorTable");
+        if(!container) return;
+        if(visitors.length === 0) {
+            container.innerHTML = "<div style='padding:30px; text-align:center;'>📋 No visitor records available.</div>";
+            return;
+        }
+        let html = `<div style="overflow-x:auto;"><table style="min-width:850px;"><thead><tr>
+            <th>Name</th><th>Mobile</th><th>Company</th><th>Whom to Meet</th><th>Purpose</th>
+            <th>Check-In</th><th>Check-Out</th><th>Status</th><th>Photo</th>
+        </tr></thead><tbody>`;
+        visitors.forEach(v => {
+            html += `<tr>
+                <td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.mobile)}</td><td>${escapeHtml(v.company)}</td>
+                <td>${escapeHtml(v.whomToMeet)}</td><td>${escapeHtml(v.purpose)}</td>
+                <td>${v.checkInTime ? new Date(v.checkInTime).toLocaleString() : '-'}</td>
+                <td>${v.checkOutTime ? new Date(v.checkOutTime).toLocaleString() : '-'}</td>
+                <td><span class="badge ${v.status === 'in' ? 'in' : 'out'}">${v.status === 'in' ? 'Inside' : 'Left'}</span></td>
+                <td>${v.photoData ? `<img src="${v.photoData}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">` : '—'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table></div>`;
+        container.innerHTML = html;
+    }
+
+    // EXCEL: only admin
+    function exportToExcel() {
+        if(!currentUser || currentUser.role !== 'admin') {
+            alert("⛔ Access Restricted: Only Administrator can export Excel file.");
+            return;
+        }
+        const exportData = visitors.map(v => ({
+            "Visitor ID": v.id,
+            "Full Name": v.name,
+            "Mobile Number": v.mobile,
+            "Address": v.address,
+            "Company Name": v.company,
+            "Purpose": v.purpose,
+            "Whom to Meet": v.whomToMeet,
+            "Check-In Time": v.checkInTime ? new Date(v.checkInTime).toLocaleString() : "",
+            "Check-Out Time": v.checkOutTime ? new Date(v.checkOutTime).toLocaleString() : "",
+            "Status": v.status === 'in' ? 'Checked In' : 'Checked Out',
+            "Photo Captured": v.photoData ? "Yes" : "No"
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "SV_Visitors");
+        XLSX.writeFile(wb, `SV_VisitorLog_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+    }
+
+    // ----- Camera Block -----
+    let stream = null;
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const photoDataInput = document.getElementById("photoData");
+    const previewDiv = document.getElementById("capturedImagePreview");
+
+    async function initCamera() {
+        if(stream) stream.getTracks().forEach(track => track.stop());
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            if(video) video.srcObject = stream;
+        } catch(err) {
+            if(previewDiv) previewDiv.innerHTML = "<span style='color:#b91c1c'>⚠️ Camera permission needed or error.</span>";
+        }
+    }
+
+    function capturePhoto() {
+        if(!video || !canvas) return;
+        if(video.videoWidth === 0) { alert("Camera not ready, please restart."); return; }
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const photoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        photoDataInput.value = photoDataUrl;
+        previewDiv.innerHTML = `<img src="${photoDataUrl}" style="width:80px; border-radius:20px; margin-top:8px; border:2px solid #38bdf8;"> ✅ Captured`;
+    }
+
+    function restartCamera() {
+        initCamera();
+        if(photoDataInput) photoDataInput.value = "";
+        if(previewDiv) previewDiv.innerHTML = "";
+    }
+
+    // CheckIn & CheckOut Logic
+    function checkInVisitor() {
+        const name = document.getElementById("visitorName")?.value.trim();
+        const mobile = document.getElementById("mobile")?.value.trim();
+        const address = document.getElementById("address")?.value.trim();
+        const company = document.getElementById("company")?.value.trim();
+        const purpose = document.getElementById("purpose")?.value.trim();
+        const whomToMeet = document.getElementById("whomToMeet")?.value.trim();
+        const photo = photoDataInput?.value || "";
+
+        if(!name) { alert("Visitor name required"); return; }
+        if(!whomToMeet) { alert("Please specify 'Whom to Meet'"); return; }
+
+        const activeExists = visitors.some(v => v.status === 'in' && v.name.toLowerCase() === name.toLowerCase());
+        if(activeExists) { alert(`⚠️ ${name} already checked in. Please check-out first.`); return; }
+
+        const newVisitor = {
+            id: Date.now(),
+            name: name,
+            mobile: mobile || "",
+            address: address || "",
+            company: company || "",
+            purpose: purpose || "",
+            whomToMeet: whomToMeet,
+            photoData: photo,
+            checkInTime: new Date().toISOString(),
+            checkOutTime: null,
+            status: "in"
+        };
+        visitors.unshift(newVisitor);
+        saveData();
+        clearFormFields();
+        refreshUIBasedOnRole();
+        alert(`✅ ${name} checked IN successfully.`);
+        restartCamera();
+    }
+
+    function checkOutVisitor() {
+        const name = document.getElementById("visitorName")?.value.trim();
+        if(!name) { alert("Enter visitor name to check out (active check-in)"); return; }
+        const index = visitors.findIndex(v => v.status === 'in' && v.name.toLowerCase() === name.toLowerCase());
+        if(index === -1) {
+            alert(`⚠️ No active check-in found for "${name}".`);
+            return;
+        }
+        visitors[index].checkOutTime = new Date().toISOString();
+        visitors[index].status = "out";
+        saveData();
+        clearFormFields();
+        refreshUIBasedOnRole();
+        alert(`🚪 ${name} checked OUT.`);
+        restartCamera();
+    }
+
+    function clearFormFields() {
+        const ids = ["visitorName","mobile","address","company","purpose","whomToMeet"];
+        ids.forEach(id => { let el = document.getElementById(id); if(el) el.value = ""; });
+        if(photoDataInput) photoDataInput.value = "";
+        if(previewDiv) previewDiv.innerHTML = "";
+    }
+
+    // Admin password changes
+    function changePassword(username, newPass) {
+        if(!newPass || newPass.trim() === "") { alert("Password cannot be empty."); return false; }
+        if(usersDB[username]) {
+            usersDB[username].password = newPass.trim();
+            saveData();
+            alert(`🔐 Password for '${username}' changed to: ${newPass.trim()}`);
+            return true;
+        }
+        alert("User not found");
+        return false;
+    }
+
+    // Authentication
+    function attemptLogin(username, password) {
+        const user = usersDB[username];
+        if(user && user.password === password) {
+            currentUser = { username: username, role: user.role };
+            localStorage.setItem("currentUserSV", JSON.stringify({ username: username, role: user.role }));
+            renderUIAfterLogin();
+            return true;
+        }
+        return false;
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem("currentUserSV");
+        if(stream) stream.getTracks().forEach(t => t.stop());
+        renderUIAfterLogin();
+    }
+
+    function renderUIAfterLogin() {
+        const authPanel = document.getElementById("authPanel");
+        const adminDash = document.getElementById("adminDashboard");
+        const normalDash = document.getElementById("normalDashboard");
+        if(!currentUser) {
+            authPanel.innerHTML = `
+                <div class="login-form">
+                    <input type="text" id="loginUsername" placeholder="Username (admin / sv / user)" autocomplete="off">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button id="loginBtn"><i class="fas fa-lock-open"></i> Login</button>
+                </div>
+            `;
+            adminDash.classList.remove("active");
+            normalDash.classList.remove("active");
+            document.getElementById("loginBtn")?.addEventListener("click", () => {
+                const uname = document.getElementById("loginUsername").value;
+                const pwd = document.getElementById("loginPassword").value;
+                if(!attemptLogin(uname, pwd)) alert("Invalid credentials");
+            });
+        } else {
+            authPanel.innerHTML = `<div class="user-badge"><i class="fas fa-id-card"></i> ${currentUser.username} (${currentUser.role === 'admin' ? 'Admin' : 'Staff'}) <button id="logoutBtn" style="background:#ef4444; padding:5px 18px;">Logout</button></div>`;
+            document.getElementById("logoutBtn")?.addEventListener("click", logout);
+            if(currentUser.role === "admin") {
+                adminDash.classList.add("active");
+                normalDash.classList.remove("active");
+                renderAdminTable();
+                document.getElementById("exportExcelAdminBtn").onclick = exportToExcel;
+                document.getElementById("changeSvPassBtn").onclick = () => changePassword("sv", document.getElementById("newSvPass").value);
+                document.getElementById("changeUserPassBtn").onclick = () => changePassword("user", document.getElementById("newUserPass").value);
+            } else {
+                adminDash.classList.remove("active");
+                normalDash.classList.add("active");
+                renderNormalTable();
+                initCamera();
+                document.getElementById("checkInBtn").onclick = checkInVisitor;
+                document.getElementById("checkOutBtn").onclick = checkOutVisitor;
+                document.getElementById("captureBtn").onclick = capturePhoto;
+                document.getElementById("restartCamBtn").onclick = restartCamera;
+            }
+            refreshUIBasedOnRole();
+        }
+    }
+
+    function refreshUIBasedOnRole() {
+        if(!currentUser) return;
+        if(currentUser.role === "admin") renderAdminTable();
+        else renderNormalTable();
+    }
+
+    // initialization
+    loadData();
+    const storedSession = localStorage.getItem("currentUserSV");
+    if(storedSession) {
+        try {
+            const session = JSON.parse(storedSession);
+            if(usersDB[session.username]) {
+                currentUser = { username: session.username, role: usersDB[session.username].role };
+                renderUIAfterLogin();
+            } else renderUIAfterLogin();
+        } catch(e) { renderUIAfterLogin(); }
+    } else {
+        renderUIAfterLogin();
+    }
+    window.addEventListener('load', () => {
+        if(currentUser && currentUser.role !== 'admin') initCamera();
+    });
+</script>
+</body>
+</html>
